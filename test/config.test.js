@@ -76,6 +76,27 @@ test("react accepts idiomatic component code", async () => {
   assert.deepEqual(result.messages, []);
 });
 
+test("react reports text a page translator could crash React on", async () => {
+  const result = await lint(react, "translation-invalid.tsx");
+  const reported = result.messages
+    .filter((m) => m.ruleId === "microbit/translation-safe-text")
+    .map((m) => m.messageId)
+    .sort();
+  assert.deepEqual(reported, [
+    "conditional",
+    "conditional",
+    "conditional",
+    "keys",
+    "returned",
+    "sibling",
+  ]);
+});
+
+test("react accepts wrapped and trailing text", async () => {
+  const result = await lint(react, "translation-valid.tsx");
+  assert.deepEqual(result.messages, []);
+});
+
 test("react exempts e2e directories from rules-of-hooks only", async () => {
   const result = await lint(react, "e2e/fixtures.tsx");
   const rules = result.messages.map((m) => m.ruleId);

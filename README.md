@@ -54,6 +54,24 @@ treats as the React 19 `use` hook, and in `*.stories.{ts,tsx}` files,
 whose `render` functions are components in practice but not
 component-cased.
 
+### Page translators
+
+Google Translate and similar replace text nodes with their own elements.
+React still holds the originals, so removing one, or inserting a sibling
+before one, throws `NotFoundError` and crashes the app. The react config
+adds our own rule, `microbit/translation-safe-text`, which reports text
+that needs wrapping in an element (`TextWrap` from `@microbit/ui`):
+
+- text after a sibling that can be inserted or removed (an expression or a
+  component element);
+- text rendered conditionally;
+- a component that returns text as its whole output.
+
+It can't see types, so any child expression that isn't JSX counts as text,
+as do elements of the components named in its `textComponents` option
+(default `["FormattedMessage"]`). It is off for tests, stories and `e2e`
+directories.
+
 ## Usage
 
 Install alongside ESLint:
