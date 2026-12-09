@@ -54,6 +54,36 @@ treats as the React 19 `use` hook, and in `*.stories.{ts,tsx}` files,
 whose `render` functions are components in practice but not
 component-cased.
 
+### Page translators
+
+Google Translate and similar replace text nodes with their own elements.
+React still holds the originals, so removing one, or inserting a sibling
+before one, throws `NotFoundError` and crashes the app. The react config
+adds our own rule, `microbit/translation-safe-text`, which reports text
+that needs wrapping in an element (`TextWrap` from `@microbit/ui`):
+
+- text after a sibling that can be inserted or removed, such as
+  `{icon && <Icon />}`;
+- text rendered conditionally (`?:`, `&&`, `||`, `??`), unless both
+  branches are plain text of the same kind, which React updates in place.
+  `{items.length && …}` counts, as it renders "0";
+- a component that returns text as its whole output, or a fragment with
+  text in it;
+- a ternary between two elements of the same type with different text
+  inside: React patches the element rather than replacing it, so give the
+  branches different keys.
+
+It can't see types, so any child expression that isn't JSX counts as text,
+as do elements of the components named in its `textComponents` option
+(default `["FormattedMessage"]`). Elements are trusted to stay put, so a
+component that sometimes renders nothing isn't caught. Fragments are
+checked as part of the enclosing element, and content inside
+`translate="no"` is skipped. It is off for tests, stories and `e2e`
+directories.
+
+Where wrapping isn't valid, such as table cells returned into a `<tr>`,
+disable the rule on that line with a comment saying why.
+
 ## Usage
 
 Install alongside ESLint:
