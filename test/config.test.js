@@ -76,23 +76,15 @@ test("react accepts idiomatic component code", async () => {
   assert.deepEqual(result.messages, []);
 });
 
+// The rule's cases are in translation-safe-text.test.js; these check that
+// the react config enables it.
 test("react reports text a page translator could crash React on", async () => {
   const result = await lint(react, "translation-invalid.tsx");
-  const reported = result.messages
-    .filter((m) => m.ruleId === "microbit/translation-safe-text")
-    .map((m) => m.messageId)
-    .sort();
-  assert.deepEqual(reported, [
-    "conditional",
-    "conditional",
-    "conditional",
-    "keys",
-    "returned",
-    "sibling",
-  ]);
+  const reported = result.messages.map((m) => m.ruleId);
+  assert.deepEqual(reported, ["microbit/translation-safe-text"]);
 });
 
-test("react accepts wrapped and trailing text", async () => {
+test("react accepts wrapped text", async () => {
   const result = await lint(react, "translation-valid.tsx");
   assert.deepEqual(result.messages, []);
 });
